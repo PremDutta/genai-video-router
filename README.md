@@ -13,7 +13,7 @@ python3 -m unittest -v       # 10 tests
 
 No dependencies. Python 3.8+.
 
-**New here?** Read [OVERVIEW.md](OVERVIEW.md) for the full explanation in plain language, or open [`playground/index.html`](playground/index.html) in a browser for a clickable visual demo.
+**New here?** Read [OVERVIEW.md](OVERVIEW.md) for the full explanation in plain language, or try the **[live interactive demo](https://premdutta.github.io/genai-video-router/playground/)** in your browser.
 
 ## How it works
 

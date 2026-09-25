@@ -185,7 +185,7 @@ Moving a model to a different plan is a one-word change in `models.json`. Pricin
 - Watch the route board try each option in order, with colors for trying, failed, delivered and stopped.
 - See what the user pays, what the vendor charged, and what the business absorbs.
 
-Open the file in any browser. No install needed.
+**Try it live:** https://premdutta.github.io/genai-video-router/playground/ (or open the file in any browser; no install needed).
 
 ---
 
