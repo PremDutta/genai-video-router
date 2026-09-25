@@ -1,0 +1,55 @@
+{
+  "_note": "Illustrative catalog. Costs are made-up round numbers for demonstration, not real vendor pricing.",
+  "plans": ["free", "creator", "pro", "studio"],
+  "models": [
+    {
+      "id": "wan-2-selfhosted",
+      "name": "Wan 2 (self-hosted, open source)",
+      "min_plan": "free",
+      "capabilities": { "lip_sync": false, "native_audio": false, "max_duration_s": 5, "resolutions": ["480p", "720p"] },
+      "endpoints": [
+        { "id": "wan-gpu-primary", "provider": "selfhost", "priority": 1, "cost_per_second_usd": 0.01 },
+        { "id": "wan-gpu-backup", "provider": "selfhost", "priority": 2, "cost_per_second_usd": 0.015 }
+      ]
+    },
+    {
+      "id": "kling-v3",
+      "name": "Kling v3",
+      "min_plan": "creator",
+      "capabilities": { "lip_sync": false, "native_audio": false, "max_duration_s": 10, "resolutions": ["720p", "1080p"] },
+      "endpoints": [
+        { "id": "kling-official", "provider": "kling", "priority": 1, "cost_per_second_usd": 0.10 },
+        { "id": "kling-aggregator", "provider": "aggregator", "priority": 2, "cost_per_second_usd": 0.12,
+          "limits": { "max_duration_s": 5 } }
+      ]
+    },
+    {
+      "id": "kling-omni",
+      "name": "Kling Omni (lip-sync)",
+      "min_plan": "creator",
+      "capabilities": { "lip_sync": true, "native_audio": true, "max_duration_s": 10, "resolutions": ["720p", "1080p"] },
+      "endpoints": [
+        { "id": "kling-omni-official", "provider": "kling", "priority": 1, "cost_per_second_usd": 0.18 },
+        { "id": "kling-omni-aggregator", "provider": "aggregator", "priority": 2, "cost_per_second_usd": 0.21 }
+      ]
+    },
+    {
+      "id": "seedance-2",
+      "name": "Seedance 2",
+      "min_plan": "creator",
+      "capabilities": { "lip_sync": false, "native_audio": true, "max_duration_s": 10, "resolutions": ["720p", "1080p"] },
+      "endpoints": [
+        { "id": "seedance-official", "provider": "seedance", "priority": 1, "cost_per_second_usd": 0.08 }
+      ]
+    },
+    {
+      "id": "veo-3",
+      "name": "Veo 3",
+      "min_plan": "pro",
+      "capabilities": { "lip_sync": false, "native_audio": true, "max_duration_s": 8, "resolutions": ["720p", "1080p"] },
+      "endpoints": [
+        { "id": "veo-official", "provider": "veo", "priority": 1, "cost_per_second_usd": 0.40 }
+      ]
+    }
+  ]
+}
