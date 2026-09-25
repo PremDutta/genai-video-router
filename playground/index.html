@@ -1,0 +1,351 @@
+<title>Video Router Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EEF1F5; --panel:#FFFFFF; --ink:#132230; --muted:#5B6B7A; --line:#D6DEE7;
+  --accent:#2B59D9; --accent-soft:#E3EAFB; --on-accent:#FFFFFF;
+  --ok:#1D8552; --ok-soft:#E0F2E9; --warn:#A8660A; --warn-soft:#FAEEDA;
+  --bad:#BF3636; --bad-soft:#F8E2E2; --off:#98A5B2; --row-off:#F5F7FA;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0E141B; --panel:#151E28; --ink:#E4EBF2; --muted:#8E9CAB; --line:#27333F;
+    --accent:#7FA0FF; --accent-soft:#1C2946; --on-accent:#0E141B;
+    --ok:#4CC38A; --ok-soft:#14302A; --warn:#E3A84C; --warn-soft:#33281A;
+    --bad:#F07A7A; --bad-soft:#3A1E23; --off:#5E6C7A; --row-off:#121A23;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0E141B; --panel:#151E28; --ink:#E4EBF2; --muted:#8E9CAB; --line:#27333F;
+  --accent:#7FA0FF; --accent-soft:#1C2946; --on-accent:#0E141B;
+  --ok:#4CC38A; --ok-soft:#14302A; --warn:#E3A84C; --warn-soft:#33281A;
+  --bad:#F07A7A; --bad-soft:#3A1E23; --off:#5E6C7A; --row-off:#121A23;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:28px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:24px}
+header{display:grid;gap:8px;max-width:760px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.2vw,42px);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.lede{margin:0;color:var(--muted);max-width:65ch}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.steps li::before{content:counter(s);font-family:var(--mono);font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.steps li:not(:last-child)::after{content:"→";margin-left:4px;color:var(--off)}
+
+.scenarios{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scenarios .label{font-size:13px;color:var(--muted);margin-right:4px}
+.chip{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.main{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+@media (max-width:880px){.main{grid-template-columns:1fr}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.slate{padding:20px;display:grid;gap:18px}
+.slate h2,.board h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0}
+.field{display:grid;gap:8px}
+.field > span{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;font:500 13px var(--body);color:var(--ink);background:transparent;border:0;padding:8px 4px;cursor:pointer;text-transform:capitalize}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.range{display:flex;align-items:center;gap:12px}
+.range input{flex:1;accent-color:var(--accent)}
+.range output{font-family:var(--mono);font-size:14px;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;cursor:pointer}
+.toggle input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--panel);transition:transform .15s}
+.toggle input:checked{background:var(--accent)}
+.toggle input:checked::after{transform:translateX(16px)}
+select{font:14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+
+.board{display:grid;gap:0;overflow:hidden}
+.result{padding:20px;display:grid;gap:14px;border-bottom:1px solid var(--line)}
+.result-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.run{background:var(--accent-soft);color:var(--accent)}
+.result-msg{font-size:15px;font-weight:500}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.money div{display:grid;gap:2px;padding:10px 12px;border-radius:8px;background:var(--bg)}
+.money small{font-size:12px;color:var(--muted)}
+.money b{font-family:var(--mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+.money b.neg{color:var(--warn)}
+.upsell{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--ink);font-size:14px}
+.upsell strong{color:var(--accent)}
+
+.rows-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 20px 8px}
+.rows-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.rows{list-style:none;margin:0;padding:0 12px 12px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 76px 190px 150px;grid-template-areas:"n name cost status beh";align-items:center;gap:12px;padding:10px 10px;border-radius:8px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.row .n{grid-area:n;font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+.row .name{grid-area:name;display:grid;min-width:0}
+.row .name b{font-weight:600;font-size:14px}
+.row .name code{font-family:var(--mono);font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .cost{grid-area:cost;font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .status{grid-area:status;font-size:13px;display:flex;align-items:center;gap:6px;min-width:0}
+.row .beh{grid-area:beh}
+.row .beh select{font-size:12.5px;padding:5px 8px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--off)}
+.row.queued .status{color:var(--muted)}
+.row.trying{background:var(--accent-soft);border-color:var(--accent)}
+.row.trying .dot{background:var(--accent);animation:pulse .8s ease-in-out infinite}
+.row.served{background:var(--ok-soft)} .row.served .dot{background:var(--ok)} .row.served .status{color:var(--ok);font-weight:600}
+.row.retry{background:var(--warn-soft)} .row.retry .dot{background:var(--warn)} .row.retry .status{color:var(--warn)}
+.row.stopped{background:var(--bad-soft)} .row.stopped .dot{background:var(--bad)} .row.stopped .status{color:var(--bad);font-weight:600}
+.row.skipped .status{color:var(--off)}
+.row.excluded{background:var(--row-off)}
+.row.excluded .name b,.row.excluded .cost{color:var(--off)}
+.row.excluded .status{color:var(--muted);font-style:italic}
+.divider{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:10px 10px 2px}
+@keyframes pulse{50%{opacity:.35}}
+@media (max-width:640px){
+  .row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"n name cost" ". status status" ". beh beh";row-gap:6px}
+  .money b{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+footer{font-size:12.5px;color:var(--muted)}
+footer code{font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">genai-video-router · interactive demo</div>
+    <h1>Pick the right AI video model for every take</h1>
+    <p class="lede">Describe a scene request, decide which vendors are having a bad day, and watch the router choose. It uses the same catalog and rules as the Python repo. All vendors are simulated and every price is illustrative.</p>
+    <ol class="steps"><li>Filter out what can't do the job</li><li>Sort the rest, cheapest first</li><li>Try in order, fail over on outages</li><li>Bill the quoted price</li></ol>
+  </header>
+
+  <div class="scenarios" id="scenarios"><span class="label">Try a scenario:</span></div>
+
+  <div class="main">
+    <section class="panel slate" aria-label="Request">
+      <h2>The request</h2>
+      <div class="field"><span>User's plan</span><div class="seg" id="plan"></div></div>
+      <div class="field"><span>Clip length</span>
+        <div class="range"><input type="range" id="duration" min="1" max="10" step="1" value="5"><output id="durOut">5 s</output></div>
+      </div>
+      <label class="toggle" for="lip">Scene has dialogue (needs lip-sync)<input type="checkbox" id="lip"></label>
+      <label class="toggle" for="audio">Needs music / sound built in<input type="checkbox" id="audio"></label>
+      <div class="field"><span>Resolution</span><div class="seg" id="res"></div></div>
+      <div class="field"><span>Model</span>
+        <select id="model"></select>
+        <p class="hint">Auto picks the cheapest model that qualifies. Choosing a model uses only that model's vendors, in fallback order.</p>
+      </div>
+    </section>
+
+    <section class="panel board" aria-label="Routing result">
+      <div class="result" id="result" aria-live="polite"></div>
+      <div class="rows-head"><h2>Route board</h2><p>Set how each vendor behaves this time using the menus on the right.</p></div>
+      <ul class="rows" id="rows"></ul>
+    </section>
+  </div>
+
+  <footer>Mirrors <code>router/resolver.py</code> and <code>router/runner.py</code>. Built by Prem Dutta.</footer>
+</div>
+
+<script>
+const PLANS = ["free","creator","pro","studio"];
+const MODELS = [
+  {id:"wan-2-selfhosted",name:"Wan 2 (self-hosted)",min_plan:"free",cap:{lip:false,audio:false,max:5,res:["480p","720p"]},
+   eps:[{id:"wan-gpu-primary",priority:1,cps:0.01},{id:"wan-gpu-backup",priority:2,cps:0.015}]},
+  {id:"kling-v3",name:"Kling v3",min_plan:"creator",cap:{lip:false,audio:false,max:10,res:["720p","1080p"]},
+   eps:[{id:"kling-official",priority:1,cps:0.10},{id:"kling-aggregator",priority:2,cps:0.12,limitMax:5}]},
+  {id:"kling-omni",name:"Kling Omni",min_plan:"creator",cap:{lip:true,audio:true,max:10,res:["720p","1080p"]},
+   eps:[{id:"kling-omni-official",priority:1,cps:0.18},{id:"kling-omni-aggregator",priority:2,cps:0.21}]},
+  {id:"seedance-2",name:"Seedance 2",min_plan:"creator",cap:{lip:false,audio:true,max:10,res:["720p","1080p"]},
+   eps:[{id:"seedance-official",priority:1,cps:0.08}]},
+  {id:"veo-3",name:"Veo 3",min_plan:"pro",cap:{lip:false,audio:true,max:8,res:["720p","1080p"]},
+   eps:[{id:"veo-official",priority:1,cps:0.40}]}
+];
+const BEHAVIOURS = {
+  ok:["Works normally"], outage:["Down (503)",503,"service unavailable"], rate_limit:["Too busy (429)",429,"rate limited"],
+  timeout:["No reply (timeout)","timeout","did not respond in time"], content_policy:["Blocks content (451)",451,"blocked by content policy"],
+  bad_input:["Rejects prompt (400)",400,"invalid prompt"]
+};
+const SCENARIOS = [
+  {label:"Cheapest wins", s:{plan:"creator",duration:5}},
+  {label:"Dialogue scene", s:{plan:"creator",duration:8,lip:true}},
+  {label:"Vendor outage", s:{plan:"creator",duration:8,model:"kling-omni",beh:{"kling-omni-official":"outage"}}},
+  {label:"Content blocked", s:{plan:"creator",duration:8,model:"kling-omni",beh:{"kling-omni-official":"content_policy"}}},
+  {label:"Free plan", s:{plan:"free",duration:5}},
+  {label:"Free user wants audio", s:{plan:"free",duration:5,audio:true}},
+];
+const DEFAULT = {plan:"creator",duration:5,lip:false,audio:false,res:"720p",model:"auto",beh:{}};
+let state = structuredClone(DEFAULT);
+let activeScenario = 0;
+let runToken = 0;
+
+const r4 = v => Math.round(v*10000)/10000;
+const money = v => { let s = v.toFixed(3); if (s.endsWith("0")) s = v.toFixed(2); return "$" + s; };
+const rank = p => PLANS.indexOf(p);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+function modelBlocker(m, req){
+  if (rank(req.plan) < rank(m.min_plan)) return `Needs ${cap(m.min_plan)} plan`;
+  if (req.lip && !m.cap.lip) return "No lip-sync";
+  if (req.audio && !m.cap.audio) return "No built-in audio";
+  if (req.duration > m.cap.max) return `Max ${m.cap.max}s clip`;
+  if (!m.cap.res.includes(req.res)) return `No ${req.res}`;
+  return null;
+}
+function resolve(req){
+  const candidates = [], excluded = [];
+  const models = req.model === "auto" ? MODELS : MODELS.filter(m => m.id === req.model);
+  for (const m of models){
+    const why = modelBlocker(m, req);
+    for (const ep of m.eps){
+      const epWhy = why || (ep.limitMax && req.duration > ep.limitMax ? `Vendor caps at ${ep.limitMax}s` : null);
+      const row = {model:m, ep, cost:r4(ep.cps*req.duration)};
+      if (epWhy) excluded.push({...row, why:epWhy}); else candidates.push(row);
+    }
+  }
+  if (req.model === "auto") candidates.sort((a,b) => a.cost - b.cost || a.ep.priority - b.ep.priority);
+  else candidates.sort((a,b) => a.ep.priority - b.ep.priority);
+  return {candidates, excluded};
+}
+function classify(status){
+  if (status === "timeout" || status === 429 || (typeof status === "number" && status >= 500)) return "retryable";
+  return "permanent";
+}
+function run(res, beh){
+  const attempts = [];
+  for (const c of res.candidates){
+    const b = beh[c.ep.id] || "ok";
+    if (b === "ok"){ attempts.push({c, kind:"ok"}); return {ok:true, attempts, served:c, billed:res.candidates[0].cost, vendor:c.cost}; }
+    const [, status, msg] = BEHAVIOURS[b];
+    const kind = classify(status);
+    attempts.push({c, kind, status, msg});
+    if (kind === "permanent") return {ok:false, attempts, reason:"stopped", msg};
+  }
+  return {ok:false, attempts, reason: res.candidates.length ? "allfailed" : "none"};
+}
+function upsell(req){
+  for (const p of PLANS.slice(rank(req.plan)+1)){
+    const r = resolve({...req, plan:p});
+    if (r.candidates.length) return {plan:p, model:r.candidates[0].model.name};
+  }
+  return null;
+}
+
+/* ---------- controls ---------- */
+const $ = id => document.getElementById(id);
+function seg(el, values, key){
+  el.innerHTML = "";
+  for (const v of values){
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = v; b.id = `${key}-${v}`;
+    b.addEventListener("click", () => { state[key] = v; activeScenario = -1; sync(); go(); });
+    el.appendChild(b);
+  }
+}
+seg($("plan"), PLANS, "plan");
+seg($("res"), ["480p","720p","1080p"], "res");
+$("model").innerHTML = `<option value="auto">Auto (cheapest that qualifies)</option>` + MODELS.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+$("duration").addEventListener("input", e => { state.duration = +e.target.value; activeScenario = -1; sync(); go(); });
+$("lip").addEventListener("change", e => { state.lip = e.target.checked; activeScenario = -1; sync(); go(); });
+$("audio").addEventListener("change", e => { state.audio = e.target.checked; activeScenario = -1; sync(); go(); });
+$("model").addEventListener("change", e => { state.model = e.target.value; activeScenario = -1; sync(); go(); });
+
+SCENARIOS.forEach((sc, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = `sc-${i}`; b.textContent = sc.label;
+  b.addEventListener("click", () => { state = {...structuredClone(DEFAULT), ...structuredClone(sc.s)}; activeScenario = i; sync(); go(); });
+  $("scenarios").appendChild(b);
+});
+
+function sync(){
+  for (const b of $("plan").children) b.setAttribute("aria-pressed", b.textContent === state.plan);
+  for (const b of $("res").children) b.setAttribute("aria-pressed", b.textContent === state.res);
+  $("duration").value = state.duration; $("durOut").textContent = state.duration + " s";
+  $("lip").checked = state.lip; $("audio").checked = state.audio; $("model").value = state.model;
+  SCENARIOS.forEach((_, i) => $(`sc-${i}`).setAttribute("aria-pressed", i === activeScenario));
+}
+
+/* ---------- board ---------- */
+function behSelect(epId){
+  const cur = state.beh[epId] || "ok";
+  return `<select id="beh-${epId}" data-ep="${epId}" aria-label="Behaviour of ${epId}">` +
+    Object.entries(BEHAVIOURS).map(([k,[label]]) => `<option value="${k}"${k===cur?" selected":""}>${label}</option>`).join("") + `</select>`;
+}
+function rowHTML(item, n, cls, status){
+  return `<li class="row ${cls}" id="row-${item.ep.id}">
+    <span class="n">${n}</span>
+    <span class="name"><b>${item.model.name}</b><code>${item.ep.id}</code></span>
+    <span class="cost">${money(item.cost)}</span>
+    <span class="status"><i class="dot"></i><span>${status}</span></span>
+    <span class="beh">${behSelect(item.ep.id)}</span></li>`;
+}
+function setRow(id, cls, status){
+  const el = $(`row-${id}`); if (!el) return;
+  el.className = `row ${cls}`; el.querySelector(".status span").textContent = status;
+}
+function renderResult(res, out, running){
+  const el = $("result");
+  if (running){ el.innerHTML = `<div class="result-head"><span class="pill run">Routing</span><span class="result-msg">Trying vendors in order…</span></div>`; return; }
+  let head, extra = "";
+  if (out.ok){
+    const absorbed = r4(out.vendor - out.billed);
+    const fo = out.attempts.length > 1;
+    head = `<span class="pill ok">Delivered</span><span class="result-msg">${out.served.model.name} via <code>${out.served.ep.id}</code>${fo ? ` after ${out.attempts.length-1} failover${out.attempts.length>2?"s":""}` : ""}</span>`;
+    extra = `<div class="money">
+      <div><small>User pays (quoted)</small><b>${money(out.billed)}</b></div>
+      <div><small>Vendor charged us</small><b>${money(out.vendor)}</b></div>
+      <div><small>Extra cost we absorb</small><b class="${absorbed>0?"neg":""}">${absorbed>0? "−"+money(absorbed) : "$0.00"}</b></div></div>`;
+  } else if (out.reason === "stopped"){
+    head = `<span class="pill bad">Stopped</span><span class="result-msg">Vendor said "${out.msg}". Every vendor would refuse this request, so no retry.</span>`;
+    extra = `<div class="money"><div><small>User pays</small><b>$0.00</b></div><div><small>Vendor charged us</small><b>$0.00</b></div><div><small>Wasted retries</small><b>0</b></div></div>`;
+  } else if (out.reason === "allfailed"){
+    head = `<span class="pill warn">All vendors down</span><span class="result-msg">Every option had a temporary failure. Ask the user to try again in a minute.</span>`;
+    extra = `<div class="money"><div><small>User pays</small><b>$0.00</b></div><div><small>Vendors tried</small><b>${out.attempts.length}</b></div><div><small>Vendor charged us</small><b>$0.00</b></div></div>`;
+  } else {
+    const up = upsell(state);
+    head = `<span class="pill warn">No model qualifies</span><span class="result-msg">Nothing on this plan can make this clip.</span>`;
+    extra = up ? `<p class="upsell">Product moment: show <strong>"Upgrade to ${cap(up.plan)} to unlock ${up.model}"</strong>. The router already knows exactly what's blocking this user.</p>`
+               : `<p class="upsell">No plan unlocks this combination. Suggest a shorter clip or dropping a requirement.</p>`;
+  }
+  el.innerHTML = `<div class="result-head">${head}</div>${extra}`;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+async function go(){
+  const token = ++runToken;
+  const res = resolve(state);
+  const out = run(res, state.beh);
+  let html = res.candidates.map((c,i) => rowHTML(c, i+1, "queued", "Queued")).join("");
+  if (res.excluded.length) html += `<li class="divider">Filtered out</li>` + res.excluded.map(x => rowHTML(x, "–", "excluded", x.why)).join("");
+  $("rows").innerHTML = html;
+  const step = reduced ? 0 : 380;
+  renderResult(res, out, out.attempts.length > 0 && step > 0);
+  for (const a of out.attempts){
+    setRow(a.c.ep.id, "trying", "Trying…");
+    await sleep(step); if (token !== runToken) return;
+    if (a.kind === "ok") setRow(a.c.ep.id, "served", "Served ✓");
+    else if (a.kind === "retryable") setRow(a.c.ep.id, "retry", `${a.status} ${a.msg} → next`);
+    else setRow(a.c.ep.id, "stopped", `${a.status} ${a.msg} → stop`);
+  }
+  const tried = new Set(out.attempts.map(a => a.c.ep.id));
+  for (const c of res.candidates) if (!tried.has(c.ep.id)) setRow(c.ep.id, "skipped", "Not needed");
+  renderResult(res, out, false);
+}
+$("rows").addEventListener("change", e => {
+  const ep = e.target.dataset.ep; if (!ep) return;
+  state.beh[ep] = e.target.value; activeScenario = -1; sync(); go();
+});
+
+sync(); go();
+</script>
