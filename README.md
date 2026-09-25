@@ -13,6 +13,8 @@ python3 -m unittest -v       # 10 tests
 
 No dependencies. Python 3.8+.
 
+**New here?** Read [OVERVIEW.md](OVERVIEW.md) for the full explanation in plain language, or open [`playground/index.html`](playground/index.html) in a browser for a clickable visual demo.
+
 ## How it works
 
 ```mermaid
@@ -65,6 +67,9 @@ router/runner.py     tries candidates, classifies errors, bills
 router/providers.py  simulated vendors (swap in real adapters here)
 demo.py              six scenarios
 tests/               unit tests
+playground/          interactive visual demo (open index.html)
+OVERVIEW.md          full plain-language explanation
+LEARN.md             30-minute hands-on walkthrough
 ```
 
 ## What production adds
