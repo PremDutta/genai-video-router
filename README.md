@@ -78,6 +78,6 @@ This is the core pattern, deliberately small. A production version also needs: a
 
 ## About
 
-Built by [Prem Dutta](https://premdutta.com), AI product leader. I build generative AI products and care about the unit economics behind every generated second.
+Built by [Prem Dutta](https://prem-portfolio-bwbh.vercel.app), AI product leader. I build generative AI products and care about the unit economics behind every generated second.
 
 MIT licensed.

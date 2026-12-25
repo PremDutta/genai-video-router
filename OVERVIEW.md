@@ -273,6 +273,6 @@ This repo shows the core pattern and keeps it deliberately small. A production s
 
 ## 14. About
 
-Built by [Prem Dutta](https://premdutta.com), an AI product leader who builds generative AI products and cares about the unit economics behind every generated second. This is a simplified, generic illustration of a routing pattern. All vendors are simulated and all costs are illustrative, not real pricing.
+Built by [Prem Dutta](https://prem-portfolio-bwbh.vercel.app), an AI product leader who builds generative AI products and cares about the unit economics behind every generated second. This is a simplified, generic illustration of a routing pattern. All vendors are simulated and all costs are illustrative, not real pricing.
 
 MIT licensed.
